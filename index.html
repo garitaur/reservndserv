@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Bistrot des Halles — Réservation</title>
+    <meta name="description" content="Le Bistrot des Halles : cuisine de marché, réservation en ligne." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23234a3c'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23f4ecdd' font-family='Georgia'>B</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="site">
+    <header class="site-header">
+      <a class="logo" href="#top" id="resto-name">Le Bistrot des Halles</a>
+      <nav aria-label="Navigation principale">
+        <a href="#carte">La carte</a>
+        <a href="#horaires">Horaires</a>
+        <a class="btn btn-small" href="#reserver">Réserver</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-photo" role="img" aria-label="Photo de la salle du restaurant (visuel provisoire)">
+          <span>Photo de la salle</span>
+        </div>
+        <div class="hero-text">
+          <p class="eyebrow" id="tagline"></p>
+          <h1 id="hero-title">Le Bistrot des Halles</h1>
+          <a class="btn" href="#reserver">Réserver une table</a>
+        </div>
+      </section>
+
+      <section class="section intro" aria-labelledby="intro-title">
+        <div>
+          <h2 id="intro-title">Le bistrot</h2>
+          <p id="description"></p>
+          <p class="muted" id="contact"></p>
+        </div>
+        <div id="horaires">
+          <h2>Horaires</h2>
+          <table class="hours" id="hours"></table>
+        </div>
+      </section>
+
+      <section class="section" id="carte" aria-labelledby="carte-title">
+        <h2 id="carte-title">La carte</h2>
+        <div class="menu" id="menu"></div>
+      </section>
+
+      <section class="section" id="reserver" aria-labelledby="resa-title">
+        <h2 id="resa-title">Réserver une table</h2>
+        <form class="resa-form card" id="resa-form" novalidate>
+          <label>Date <input type="date" name="date" required /></label>
+          <label>Couverts <select name="covers" required></select></label>
+          <label>Heure <select name="time" required></select></label>
+          <label>Nom <input name="name" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required /></label>
+          <button class="btn" type="submit">Confirmer la réservation</button>
+          <p class="form-msg" id="resa-msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Démo propulsée par <strong>reserv&amp;serv</strong> · <a href="/restaurateur/">Espace restaurateur</a></p>
+    </footer>
+    <script type="module" src="/src/vitrine.js"></script>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Espace restaurateur — reserv&amp;serv</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23234a3c'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23f4ecdd' font-family='Georgia'>R</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="app">
+    <div class="alerts" id="alerts" aria-live="assertive"></div>
+    <header class="app-header">
+      <div class="brand">
+        <strong>reserv&amp;serv</strong>
+        <span class="muted" id="resto-name"></span>
+      </div>
+      <label class="plan-switch">
+        <span>Essentiel</span>
+        <input type="checkbox" id="plan-toggle" role="switch" aria-label="Formule Pro" />
+        <span>Pro</span>
+      </label>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-small" href="/" target="_blank" rel="noopener">Voir le site</a>
+        <button class="btn btn-ghost btn-small" id="reset">Réinitialiser la démo</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+      <button role="tab" data-tab="salle" aria-selected="false">Plan de salle</button>
+      <button role="tab" data-tab="cuisine" aria-selected="false" >Cuisine <span class="count" id="kitchen-count"></span><span class="pro-badge mini" data-locked-note="cuisine">Pro</span></button>
+      <button role="tab" data-tab="serveur" aria-selected="false">Serveur</button>
+    </nav>
+
+    <main class="app-main">
+      <!-- AGENDA -->
+      <section id="tab-agenda" role="tabpanel" aria-label="Agenda">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Vue">
+            <button data-view="week" aria-pressed="true">Semaine</button>
+            <button data-view="day" aria-pressed="false">Jour</button>
+          </div>
+          <div class="nav-dates">
+            <button class="btn-icon" id="prev" aria-label="Précédent">‹</button>
+            <button class="btn btn-ghost btn-small" id="today">Aujourd’hui</button>
+            <button class="btn-icon" id="next" aria-label="Suivant">›</button>
+          </div>
+          <h2 id="agenda-title"></h2>
+          <select id="service-filter" aria-label="Service" class="compact">
+            <option value="all">Tous services</option>
+            <option value="midi">Midi</option>
+            <option value="soir">Soir</option>
+          </select>
+          <button class="btn btn-small" id="add-resa">+ Réservation</button>
+        </div>
+        <div id="agenda"></div>
+        <section class="occ card" aria-labelledby="occ-title">
+          <div class="occ-head">
+            <div>
+              <h3 id="occ-title">Taux d’occupation</h3>
+              <p class="muted" id="occ-sub"></p>
+            </div>
+            <div class="seg" role="group" aria-label="Type de graphique">
+              <button data-occ="bars" aria-pressed="true">Barres</button>
+              <button data-occ="heatmap" aria-pressed="false">Heatmap</button>
+            </div>
+          </div>
+          <div id="occ-chart"></div>
+        </section>
+      </section>
+
+      <!-- PLAN DE SALLE -->
+      <section id="tab-salle" role="tabpanel" aria-label="Plan de salle" hidden>
+        <div class="toolbar">
+          <label>Date <input type="date" id="floor-date" /></label>
+          <label>Heure <select id="floor-time"></select></label>
+          <label class="search">N° de table <input type="search" id="table-search" inputmode="numeric" placeholder="ex. 5" autocomplete="off" /></label>
+          <span class="muted" id="search-msg" role="status" aria-live="polite"></span>
+          <span class="toolbar-end">
+            <button class="btn btn-small" id="add-table" hidden>+ Ajouter une table</button>
+            <button class="btn btn-ghost btn-small" id="edit-plan" aria-pressed="false" data-feature="editionPlan">Modifier le plan</button>
+          </span>
+        </div>
+        <div class="toolbar">
+          <ul class="legend">
+            <li><i class="dot libre"></i>Libre</li>
+            <li><i class="dot reservee"></i>Réservée</li>
+            <li><i class="dot service"></i>En service</li>
+          </ul>
+        </div>
+        <p class="edit-hint" id="edit-hint" hidden>Mode édition : glissez une table pour la déplacer, cliquez dessus pour changer son numéro ou sa capacité.</p>
+        <p class="locked-note" data-locked-note="planInteractif">Lecture seule — plan interactif <span class="pro-badge">Disponible en Pro</span></p>
+        <div class="floor-wrap"><div class="floor" id="floor"></div></div>
+      </section>
+
+      <!-- CUISINE -->
+      <section id="tab-cuisine" role="tabpanel" aria-label="Cuisine" hidden>
+        <div class="lockable" data-feature="cuisine">
+          <span class="pro-badge">Disponible en Pro</span>
+          <h2>Commandes en cuisine</h2>
+          <div id="kitchen"></div>
+        </div>
+      </section>
+      <!-- MODE SERVEUR (téléphone) -->
+      <section id="tab-serveur" role="tabpanel" aria-label="Mode serveur" hidden>
+        <div id="srv-tables-view">
+          <div class="srv-bar">
+            <strong id="srv-when"></strong>
+            <select id="srv-time" class="compact" aria-label="Heure du service"></select>
+          </div>
+          <p class="locked-note" data-locked-note="commandes">Prise de commande <span class="pro-badge">Disponible en Pro</span></p>
+          <div class="srv-grid" id="srv-grid"></div>
+          <ul class="legend">
+            <li><i class="dot libre"></i>Libre</li>
+            <li><i class="dot reservee"></i>Réservée</li>
+            <li><i class="dot service"></i>En service</li>
+          </ul>
+        </div>
+        <div id="srv-order-view" hidden></div>
+      </section>
+    </main>
+
+    <!-- Panneau table -->
+    <dialog id="table-panel" class="panel" aria-labelledby="panel-title">
+      <div class="panel-head">
+        <h2 id="panel-title"></h2>
+        <button class="btn-icon" data-close aria-label="Fermer">✕</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+
+    <!-- Addition -->
+    <dialog id="print-dialog" class="panel" aria-labelledby="print-title">
+      <div class="panel-head">
+        <h2 id="print-title">Addition</h2>
+        <button class="btn-icon" data-close aria-label="Fermer">✕</button>
+      </div>
+      <div class="print-body">
+        <p class="form-msg" id="print-status" role="status" aria-live="polite"></p>
+        <pre class="ticket-preview" id="ticket-preview" aria-label="Aperçu du ticket"></pre>
+        <div class="form-actions">
+          <a class="btn btn-small" id="ticket-bin">Exporter ESC/POS (.bin)</a>
+          <a class="btn btn-ghost btn-small" id="ticket-txt">Texte (.txt)</a>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Réservation manuelle -->
+    <dialog id="resa-dialog" class="panel" aria-labelledby="resa-title">
+      <div class="panel-head">
+        <h2 id="resa-title">Nouvelle réservation</h2>
+        <button class="btn-icon" data-close aria-label="Fermer">✕</button>
+      </div>
+      <form class="resa-form" id="resa-form" novalidate>
+        <label>Date <input type="date" name="date" required /></label>
+        <label>Couverts <select name="covers" required></select></label>
+        <label>Heure <select name="time" required></select></label>
+        <label>Nom <input name="name" required /></label>
+        <label>Téléphone <input type="tel" name="phone" inputmode="tel" required /></label>
+        <button class="btn" type="submit">Ajouter</button>
+        <p class="form-msg" id="resa-msg" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/restaurateur.js"></script>
+  </body>
+</html>
